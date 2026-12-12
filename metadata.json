@@ -1,0 +1,6 @@
+{
+  "name": "Adu Cepat Berhitung",
+  "description": "Game kompetisi berhitung cepat antar tim bergaya jam catur untuk layar sentuh dan proyektor kelas, dilengkapi generator soal otomatis, bank soal guru, dan efek suara Web Audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
