@@ -1,13 +1,105 @@
+const MATCH_BGM_SRC = '/assets/aistudio/Calculated_Panic_ba6ea62f.mp3';
+const VICTORY_BGM_SRC = '/assets/aistudio/Kamulah_Pemenangnya_d1831942.mp3';
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted: boolean = false;
+  private bgm: HTMLAudioElement | null = null;
+  private victoryAudio: HTMLAudioElement | null = null;
+
+  private getBgm(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.bgm) {
+      const audio = new Audio(MATCH_BGM_SRC);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0.45;
+      audio.muted = this.muted;
+      this.bgm = audio;
+    }
+    return this.bgm;
+  }
+
+  private getVictoryAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.victoryAudio) {
+      const audio = new Audio(VICTORY_BGM_SRC);
+      audio.loop = false;
+      audio.preload = 'auto';
+      audio.volume = 0.85;
+      audio.muted = this.muted;
+      this.victoryAudio = audio;
+    }
+    return this.victoryAudio;
+  }
 
   public setMuted(muted: boolean): void {
     this.muted = muted;
+    if (this.bgm) {
+      this.bgm.muted = muted;
+    }
+    if (this.victoryAudio) {
+      this.victoryAudio.muted = muted;
+    }
   }
 
   public isMuted(): boolean {
     return this.muted;
+  }
+
+  /** Start looping match soundtrack from the beginning (call on user click) */
+  public startMatchMusic(): void {
+    this.stopVictoryTrack();
+    // Preload victory audio element during user gesture so it plays smoothly later
+    this.getVictoryAudio();
+    const audio = this.getBgm();
+    if (!audio) return;
+    audio.muted = this.muted;
+    audio.loop = true;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  }
+
+  /** Pause match soundtrack without resetting position (e.g. during Teacher Panel / Pause) */
+  public pauseMatchMusic(): void {
+    if (!this.bgm) return;
+    if (!this.bgm.paused) {
+      this.bgm.pause();
+    }
+  }
+
+  /** Resume match soundtrack when gameplay resumes */
+  public resumeMatchMusic(): void {
+    const audio = this.getBgm();
+    if (!audio) return;
+    audio.muted = this.muted;
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    }
+  }
+
+  /** Completely stop and rewind match soundtrack (on Victory or Return to Lobby) */
+  public stopMatchMusic(): void {
+    if (!this.bgm) return;
+    this.bgm.pause();
+    this.bgm.currentTime = 0;
+  }
+
+  /** Play the celebration anthem immediately when the Victory screen appears */
+  public playVictoryTrack(): void {
+    this.stopMatchMusic();
+    const audio = this.getVictoryAudio();
+    if (!audio) return;
+    audio.muted = this.muted;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  }
+
+  /** Stop and rewind victory audio when starting a new match or returning to lobby */
+  public stopVictoryTrack(): void {
+    if (!this.victoryAudio) return;
+    this.victoryAudio.pause();
+    this.victoryAudio.currentTime = 0;
   }
 
   private getContext(): AudioContext | null {

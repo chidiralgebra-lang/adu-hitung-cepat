@@ -369,6 +369,7 @@ export default function App() {
   const startNewMatch = useCallback(() => {
     soundEngine.unlock();
     soundEngine.playStart();
+    soundEngine.startMatchMusic();
 
     const initialTeams: TeamState[] = settings.teams
       .slice(0, settings.teamCount)
@@ -401,6 +402,8 @@ export default function App() {
   ]);
 
   const handleReturnToLobby = useCallback(() => {
+    soundEngine.stopMatchMusic();
+    soundEngine.stopVictoryTrack();
     setPhase('LOBBY');
     setIsManuallyPaused(false);
     setFeedback(null);
@@ -411,6 +414,25 @@ export default function App() {
   // Effective running state: timer ticks ONLY when playing, not manually paused, and panel closed
   const isClockRunning =
     phase === 'PLAYING' && !isManuallyPaused && !isTeacherPanelOpen;
+
+  // Keep looping match music synced with game lifecycle (pause during pause/panel, stop on Victory/Lobby)
+  useEffect(() => {
+    if (phase === 'VICTORY' || phase === 'LOBBY') {
+      soundEngine.stopMatchMusic();
+    } else if (isClockRunning) {
+      soundEngine.resumeMatchMusic();
+    } else {
+      soundEngine.pauseMatchMusic();
+    }
+  }, [isClockRunning, phase]);
+
+  // Stop background audio cleanly if component unmounts
+  useEffect(() => {
+    return () => {
+      soundEngine.stopMatchMusic();
+      soundEngine.stopVictoryTrack();
+    };
+  }, []);
 
   // Drift-free chess-clock countdown loop
   useEffect(() => {
@@ -464,11 +486,12 @@ export default function App() {
 
     const survivors = teams.filter((t) => !t.eliminated);
     if (survivors.length === 1) {
+      soundEngine.stopMatchMusic();
       setWinnerId(survivors[0].id);
       setPhase('VICTORY');
       setIsManuallyPaused(false);
       setIsTeacherPanelOpen(false);
-      soundEngine.playVictory();
+      soundEngine.playVictoryTrack();
       return;
     }
 
