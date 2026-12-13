@@ -4,6 +4,7 @@
  */
 
 import {
+  ArrowLeft,
   Lock,
   Maximize2,
   Minimize2,
@@ -39,7 +40,7 @@ import { soundEngine } from './utils/sound';
 const STORAGE_KEY = 'adu_cepat_berhitung_settings_v5';
 const PREV_STORAGE_KEY = 'adu_cepat_berhitung_settings_v4';
 const WALLPAPER_IMAGE =
-  '/assets/aistudio/Gemini_Generated_Image_c9nmrec9nmrec9nm_8067d089.jpeg';
+  '/assets/aistudio/Gemini_Generated_Image_3fzxdd3fzxdd3fzx_2152c8d0.jpeg';
 
 const MIN_UI_SCALE = 50;
 const MAX_UI_SCALE = 130;
@@ -466,6 +467,7 @@ export default function App() {
       setWinnerId(survivors[0].id);
       setPhase('VICTORY');
       setIsManuallyPaused(false);
+      setIsTeacherPanelOpen(false);
       soundEngine.playVictory();
       return;
     }
@@ -822,15 +824,23 @@ export default function App() {
 
         {/* Compact Single-Row Top Bar */}
         <header className="flex h-14 flex-none items-center justify-between gap-4 border-b border-amber-200/70 bg-white/90 px-4 shadow-sm backdrop-blur-md sm:px-6">
-          {/* Zone 1: Brand Title */}
-          <div className="min-w-0">
-            <button
-              type="button"
-              onClick={phase === 'LOBBY' ? undefined : handleReturnToLobby}
-              className="truncate font-display text-lg font-black tracking-tight text-indigo-950 whitespace-nowrap sm:text-xl cursor-pointer"
-            >
+          {/* Zone 1: Back Button (in-match) + Brand Title */}
+          <div className="flex min-w-0 items-center gap-3">
+            {phase !== 'LOBBY' && (
+              <button
+                type="button"
+                onClick={handleReturnToLobby}
+                aria-label="Kembali ke halaman lobi"
+                title="Kembali ke Lobi"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-800 shadow-2xs transition-colors hover:bg-slate-100 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer sm:text-sm"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+                <span>Kembali</span>
+              </button>
+            )}
+            <span className="truncate font-display text-lg font-black tracking-tight text-indigo-950 whitespace-nowrap sm:text-xl">
               {settings.title || 'Adu Cepat Berhitung'}
-            </button>
+            </span>
           </div>
 
           {/* Zone 2: Quick In-Match Controls (Only during active match) */}

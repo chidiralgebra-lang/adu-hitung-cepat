@@ -11,6 +11,7 @@ import { TEAM_COLOR_LIST, TEAM_COLOR_THEMES } from '../utils/colors';
 import { DIFFICULTY_LABELS, OPERATION_LABELS } from '../utils/questions';
 
 const LOBBY_HERO_IMAGE = '/src/assets/images/lobby_hero_sma_1797107068882.jpg';
+const DEVELOPER_PHOTO_IMAGE = '/assets/aistudio/IMG20250604101340_62fa01e5.jpg';
 
 interface LobbyScreenProps {
   settings: GameSettings;
@@ -26,6 +27,7 @@ export function LobbyScreen({
   onOpenTeacherPanel,
 }: LobbyScreenProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [devPhotoFailed, setDevPhotoFailed] = useState(false);
   const activeTeams = settings.teams.slice(0, settings.teamCount);
 
   const handleTeamCountChange = (count: 2 | 3) => {
@@ -352,6 +354,40 @@ export function LobbyScreen({
             </button>
           </div>
         </div>
+
+        {/* Pengembang Aplikasi */}
+        <section
+          aria-label="Profil Pengembang Aplikasi"
+          className="flex flex-col items-start gap-4 rounded-3xl border border-indigo-200/80 bg-white/92 p-5 shadow-lg backdrop-blur-md sm:flex-row sm:items-center sm:gap-5 sm:px-6"
+        >
+          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-indigo-200 bg-indigo-50 shadow-xs sm:h-24 sm:w-24">
+            {devPhotoFailed ? (
+              <div className="flex h-full w-full items-center justify-center font-display text-2xl font-black text-indigo-700">
+                LC
+              </div>
+            ) : (
+              <img
+                src={DEVELOPER_PHOTO_IMAGE}
+                alt="Foto La Chidir, S.Mat.,Gr. — Pengembang Aplikasi"
+                referrerPolicy="no-referrer"
+                onError={() => setDevPhotoFailed(true)}
+                className="h-full w-full object-cover object-[50%_20%]"
+              />
+            )}
+          </div>
+
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs font-bold text-indigo-600">
+              Pengembang Aplikasi
+            </p>
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              La Chidir, S.Mat.,Gr.
+            </h2>
+            <p className="text-sm font-medium leading-relaxed text-slate-600 sm:text-base">
+              Guru Matematika dan Pengembang Media Pembelajaran Interaktif
+            </p>
+          </div>
+        </section>
       </div>
     </div>
   );
